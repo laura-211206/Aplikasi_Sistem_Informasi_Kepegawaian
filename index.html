@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Kepegawaian</title>
+
+    <!-- Menghubungkan CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Supabase Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<body>
+
+    <!-- HALAMAN LOGIN -->
+    <div id="login-page">
+        <div class="login-box">
+            <h2>SIMPEG</h2>
+            <p>Sistem Informasi Kepegawaian</p>
+
+            <form id="form-login">
+                <input
+                    type="email"
+                    id="email-login"
+                    placeholder="Masukkan Email"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="password-login"
+                    placeholder="Masukkan Password"
+                    required
+                >
+
+                <button type="submit">LOGIN</button>
+
+                <p id="pesan-login"></p>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <h2>SIMPEG</h2>
+                <p>Sistem Kepegawaian</p>
+            </div>
+
+            <ul class="menu">
+                <li class="active" onclick="tampilkanHalaman('dashboard')">
+                    Dashboard
+                </li>
+
+                <li onclick="tampilkanHalaman('pegawai')">
+                    Data Pegawai
+                </li>
+
+                <li onclick="tampilkanHalaman('departemen')">
+                    Departemen
+                </li>
+
+                <li onclick="tampilkanHalaman('jabatan')">
+                    Jabatan
+                </li>
+
+                <li onclick="tampilkanHalaman('laporan')">
+                    Laporan Pegawai
+                </li>
+            </ul>
+
+        </aside>
+
+        <!-- KONTEN UTAMA -->
+        <main class="main-content">
+
+        <header class="header">
+            <h2>Sistem Informasi Kepegawaian</h2>
+
+            <div class="admin">
+                <span>Administrator</span>
+                <button onclick="logoutAdmin()">Logout</button>
+            </div>
+        </header>
+
+      <section id="konten">
+
+                <h2>Dashboard</h2>
+                <p>Selamat datang di Sistem Informasi Kepegawaian.</p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- Menghubungkan JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+</html>
