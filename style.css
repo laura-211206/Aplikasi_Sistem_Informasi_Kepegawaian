@@ -171,7 +171,7 @@ body {
 
 #konten table th {
     background-color: #5f1e44;
-    color: white;
+    color: rgb(255, 255, 255);
     padding: 12px;
     text-align: left;
 }

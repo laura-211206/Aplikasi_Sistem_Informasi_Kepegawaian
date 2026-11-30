@@ -91,7 +91,11 @@ async function tampilkanDataPegawai() {
 
     const { data, error } = await supabaseClient
         .from("pegawai")
-        .select("*")
+        .select(`
+            *,
+            departemen(nama_departemen),
+            jabatan(nama_jabatan)
+        `)
         .order("id_pegawai", { ascending: true });
 
     if (error) {
@@ -125,6 +129,8 @@ async function tampilkanDataPegawai() {
                     <th>No</th>
                     <th>NIP</th>
                     <th>Nama Pegawai</th>
+                    <th>Departemen</th>
+                    <th>Jabatan</th>
                     <th>Jenis Kelamin</th>
                     <th>Email</th>
                     <th>No. Telepon</th>
@@ -141,6 +147,8 @@ async function tampilkanDataPegawai() {
                 <td>${index + 1}</td>
                 <td>${pegawai.nip}</td>
                 <td>${pegawai.nama_pegawai}</td>
+                <td>${pegawai.departemen?.nama_departemen || "-"}</td>
+                <td>${pegawai.jabatan?.nama_jabatan || "-"}</td>
                 <td>${pegawai.jenis_kelamin || "-"}</td>
                 <td>${pegawai.email || "-"}</td>
                 <td>${pegawai.no_telepon || "-"}</td>
@@ -166,8 +174,35 @@ async function tampilkanDataPegawai() {
     konten.innerHTML = tabel;
 }
 
-function formTambahPegawai() {
+
+async function formTambahPegawai() {
     const konten = document.getElementById("konten");
+
+    konten.innerHTML = `
+        <h2>Tambah Data Pegawai</h2>
+        <p>Memuat data departemen dan jabatan...</p>
+    `;
+
+    const { data: departemen, error: errorDepartemen } =
+        await supabaseClient
+            .from("departemen")
+            .select("*")
+            .order("id_departemen", { ascending: true });
+
+    const { data: jabatan, error: errorJabatan } =
+        await supabaseClient
+            .from("jabatan")
+            .select("*")
+            .order("id_jabatan", { ascending: true });
+
+    if (errorDepartemen || errorJabatan) {
+        konten.innerHTML = `
+            <h2>Tambah Data Pegawai</h2>
+            <p>Gagal mengambil data departemen atau jabatan.</p>
+            <button onclick="tampilkanDataPegawai()">Kembali</button>
+        `;
+        return;
+    }
 
     konten.innerHTML = `
         <h2>Tambah Data Pegawai</h2>
@@ -178,6 +213,26 @@ function formTambahPegawai() {
 
             <label>Nama Pegawai</label>
             <input type="text" id="nama_pegawai" required>
+
+            <label>Departemen</label>
+            <select id="id_departemen" required>
+                <option value="">Pilih Departemen</option>
+                ${departemen.map(d => `
+                    <option value="${d.id_departemen}">
+                        ${d.nama_departemen}
+                    </option>
+                `).join("")}
+            </select>
+
+            <label>Jabatan</label>
+            <select id="id_jabatan" required>
+                <option value="">Pilih Jabatan</option>
+                ${jabatan.map(j => `
+                    <option value="${j.id_jabatan}">
+                        ${j.nama_jabatan}
+                    </option>
+                `).join("")}
+            </select>
 
             <label>Jenis Kelamin</label>
             <select id="jenis_kelamin">
@@ -220,12 +275,18 @@ function formTambahPegawai() {
     `;
 }
 
+
+
 async function simpanPegawai(event) {
     event.preventDefault();
 
     const pegawaiBaru = {
         nip: document.getElementById("nip").value,
         nama_pegawai: document.getElementById("nama_pegawai").value,
+
+        id_departemen: document.getElementById("id_departemen").value,
+        id_jabatan: document.getElementById("id_jabatan").value,
+
         jenis_kelamin: document.getElementById("jenis_kelamin").value,
         tempat_lahir: document.getElementById("tempat_lahir").value,
         tanggal_lahir: document.getElementById("tanggal_lahir").value || null,
@@ -249,6 +310,7 @@ async function simpanPegawai(event) {
 
     tampilkanDataPegawai();
 }
+
 
 async function hapusPegawai(id) {
     const konfirmasi = confirm(
@@ -274,6 +336,7 @@ async function hapusPegawai(id) {
     tampilkanDataPegawai();
 }
 
+
 async function formEditPegawai(id) {
     const { data, error } = await supabaseClient
         .from("pegawai")
@@ -283,6 +346,23 @@ async function formEditPegawai(id) {
 
     if (error) {
         alert("Gagal mengambil data pegawai: " + error.message);
+        return;
+    }
+
+    const { data: departemen, error: errorDepartemen } =
+        await supabaseClient
+            .from("departemen")
+            .select("*")
+            .order("id_departemen", { ascending: true });
+
+    const { data: jabatan, error: errorJabatan } =
+        await supabaseClient
+            .from("jabatan")
+            .select("*")
+            .order("id_jabatan", { ascending: true });
+
+    if (errorDepartemen || errorJabatan) {
+        alert("Gagal mengambil data departemen atau jabatan.");
         return;
     }
 
@@ -300,6 +380,28 @@ async function formEditPegawai(id) {
             <label>Nama Pegawai</label>
             <input type="text" id="nama_pegawai"
                 value="${data.nama_pegawai || ""}" required>
+
+            <label>Departemen</label>
+            <select id="id_departemen" required>
+                <option value="">Pilih Departemen</option>
+                ${departemen.map(d => `
+                    <option value="${d.id_departemen}"
+                        ${String(data.id_departemen) === String(d.id_departemen) ? "selected" : ""}>
+                        ${d.nama_departemen}
+                    </option>
+                `).join("")}
+            </select>
+
+            <label>Jabatan</label>
+            <select id="id_jabatan" required>
+                <option value="">Pilih Jabatan</option>
+                ${jabatan.map(j => `
+                    <option value="${j.id_jabatan}"
+                        ${String(data.id_jabatan) === String(j.id_jabatan) ? "selected" : ""}>
+                        ${j.nama_jabatan}
+                    </option>
+                `).join("")}
+            </select>
 
             <label>Jenis Kelamin</label>
             <select id="jenis_kelamin">
@@ -347,6 +449,7 @@ async function formEditPegawai(id) {
         </form>
     `;
 }
+
 
 async function updatePegawai(event, id) {
     event.preventDefault();
