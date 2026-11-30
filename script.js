@@ -454,7 +454,7 @@ async function tampilkanDashboard() {
     
     konten.innerHTML = `
         <h2>Dashboard</h2>
-        <p>Selamat datang di Sistem Informasi Kepegawaian.</p>
+        <p>Selamat datang di Aplikasi Sistem Informasi Kepegawaian.</p>
 
         <div class="dashboard-cards">
 
